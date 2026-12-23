@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>测测你适合去哪里玩</title>
+<style>
+  :root{
+    --bg:#dff1fb; --bg2:#fff3d9; --card:#ffffff; --ink:#20303d; --muted:#647786;
+    --line:#d7e6ef; --blue:#2b7fb8; --blue-soft:#e3f2fb; --coral:#ff6b57;
+    --coral-soft:#ffe9e4; --sun:#ffb340; --mint:#2fae8f; --mint-soft:#e0f4ee;
+    --shadow:0 18px 44px rgba(35,90,130,.16); --radius:26px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10222f; --bg2:#1b2b33; --card:#1a2f3e; --ink:#eef6fb; --muted:#a7bfcd;
+      --line:#2c4658; --blue:#6fc0ea; --blue-soft:#1d3d52; --coral:#ff8a76;
+      --coral-soft:#45303a; --sun:#ffc266; --mint:#5fd0b2; --mint-soft:#1e3d3a;
+      --shadow:0 18px 44px rgba(0,0,0,.38);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    background:
+      radial-gradient(560px 380px at 12% -6%, var(--bg2) 0, transparent 62%),
+      linear-gradient(180deg,var(--bg),var(--bg) 55%,var(--bg2));
+    min-height:100dvh;
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  button{font:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+  .wrap{max-width:480px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 14px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.02em}
+  .brand .dot{width:34px;height:34px;border-radius:12px;background:var(--card);display:grid;place-items:center;box-shadow:var(--shadow);color:var(--blue)}
+  .top small{color:var(--muted);font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 22px 24px;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:linear-gradient(90deg,var(--blue),var(--mint),var(--sun),var(--coral))}
+  .hidden{display:none!important}
+
+  /* start */
+  .hero-art{margin:4px auto 6px;max-width:340px}
+  .hero-art svg{width:100%;height:auto;display:block}
+  h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(30px,8.4vw,40px);line-height:1.18;margin:10px 0 10px;text-align:center;letter-spacing:.01em}
+  h1 .hl{color:var(--blue);white-space:nowrap}
+  .lede{text-align:center;color:var(--muted);line-height:1.75;margin:0 auto 20px;max-width:350px;font-size:15.5px}
+  .meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  .meta span{background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:13px;padding:7px 12px;border-radius:999px}
+  .meta span:nth-child(2){background:var(--coral-soft);color:var(--coral)}
+  .meta span:nth-child(3){background:var(--mint-soft);color:var(--mint)}
+  .primary{
+    width:100%;border:0;border-radius:18px;padding:16px 18px;font-size:17px;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,var(--coral),#ff8a4c);box-shadow:0 12px 26px rgba(255,107,87,.32);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .primary:active{transform:scale(.98)}
+  .fine{text-align:center;color:var(--muted);font-size:13px;margin:14px 0 0;line-height:1.6}
+
+  /* quiz */
+  .progress-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .step-label{font-weight:900;color:var(--blue);font-size:14px}
+  .back{border:0;background:transparent;color:var(--muted);font-weight:800;padding:8px 6px;border-radius:10px}
+  .back:disabled{opacity:.35;cursor:default}
+  .bar{height:10px;border-radius:999px;background:var(--blue-soft);overflow:hidden;margin-bottom:24px}
+  .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--mint));transition:width .35s ease}
+  .q-kicker{color:var(--coral);font-weight:900;font-size:13px;letter-spacing:.14em;margin:0 0 8px}
+  .q-title{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(24px,6.6vw,30px);line-height:1.35;margin:0 0 6px}
+  .q-sub{color:var(--muted);line-height:1.65;margin:0 0 20px;font-size:14.5px}
+  .options{display:grid;gap:12px}
+  .option{
+    display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+    background:var(--card);border:2px solid var(--line);border-radius:18px;padding:15px 16px;color:var(--ink);
+    transition:border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+  .option:hover{border-color:var(--blue)}
+  .option:active{transform:scale(.985)}
+  .option .face{
+    flex:0 0 46px;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+    background:var(--blue-soft);color:var(--blue);
+  }
+  .option:nth-child(2) .face{background:var(--coral-soft);color:var(--coral)}
+  .option:nth-child(3) .face{background:var(--mint-soft);color:var(--mint)}
+  .option:nth-child(4) .face{background:#fff1d6;color:#c77d12}
+  @media (prefers-color-scheme: dark){ .option:nth-child(4) .face{background:#463a22;color:var(--sun)} }
+  .option b{display:block;font-size:16.5px;line-height:1.35}
+  .option small{display:block;color:var(--muted);margin-top:3px;line-height:1.45;font-size:13.5px}
+  .option.picked{border-color:var(--coral);background:var(--coral-soft)}
+  .fade{animation:fade .32s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){ .fade{animation:none} .bar i{transition:none} }
+
+  /* result */
+  .result-head{text-align:center}
+  .result-kicker{color:var(--coral);font-weight:900;letter-spacing:.16em;font-size:13px;margin:2px 0 8px}
+  .scene{max-width:330px;margin:0 auto}
+  .scene svg{width:100%;height:auto;display:block}
+  .place{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(32px,9vw,42px);margin:8px 0 4px;line-height:1.2}
+  .slogan{color:var(--blue);font-weight:900;font-size:16px;margin:0 0 14px}
+  .fit{display:inline-flex;align-items:center;gap:8px;background:var(--coral-soft);color:var(--coral);font-weight:900;border-radius:999px;padding:8px 14px;font-size:14px;margin-bottom:16px}
+  .desc{line-height:1.85;color:var(--ink);margin:0 0 18px;font-size:15.5px;text-align:left}
+  .details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;text-align:left}
+  .detail{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+  .detail span{display:block;color:var(--coral);font-weight:900;font-size:12.5px;letter-spacing:.08em;margin-bottom:5px}
+  .detail p{margin:0;font-size:14px;line-height:1.6}
+  .plan{background:var(--blue-soft);border-radius:18px;padding:16px 18px;margin-bottom:14px;text-align:left}
+  .plan h3{margin:0 0 10px;font-size:15px;color:var(--blue)}
+  .plan ol{margin:0;padding-left:20px;line-height:1.9;font-size:14.5px}
+  .tip{display:flex;gap:10px;align-items:flex-start;background:var(--mint-soft);border-radius:18px;padding:14px 16px;line-height:1.7;font-size:14.5px;text-align:left;margin-bottom:18px}
+  .tip svg{flex:0 0 auto;margin-top:2px;color:var(--mint)}
+  .answers{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
+  .answers span{border:1.5px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700}
+  .runner{text-align:center;color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 18px}
+  .runner b{color:var(--ink)}
+  .actions{display:grid;gap:11px}
+  .ghost{width:100%;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:18px;padding:14px 18px;font-weight:900;font-size:15.5px}
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:var(--ink);color:var(--card);font-weight:800;font-size:14px;
+    padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s ease;z-index:20;white-space:nowrap;
+    box-shadow:0 14px 30px rgba(0,0,0,.22);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .confetti i{position:absolute;top:-12px;width:8px;height:13px;border-radius:3px;animation:fall 2.4s ease-in forwards}
+  @keyframes fall{to{transform:translateY(560px) rotate(560deg);opacity:0}}
+  @media (prefers-reduced-motion: reduce){ .confetti{display:none} }
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:16px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <span class="dot" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      </span>
+      去哪玩研究所
+    </div>
+    <small>10 道题 · 2 分钟</small>
+  </div>
+
+  <!-- 开始 -->
+  <section class="card" id="screen-start">
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 340 190" role="img">
+        <circle cx="286" cy="38" r="24" fill="#ffb340" opacity=".9"/>
+        <path d="M20 150 C90 96 130 168 196 116 C238 84 272 96 322 62" fill="none" stroke="#2b7fb8" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <g fill="#ffffff" stroke="#cfe6f4" stroke-width="2">
+          <path d="M38 74a24 24 0 0 1 22-24 30 30 0 0 1 56 6 20 20 0 0 1-4 40H52a20 20 0 0 1-14-22z"/>
+          <path d="M196 150a18 18 0 0 1 17-18 23 23 0 0 1 43 4 15 15 0 0 1-3 30h-46a15 15 0 0 1-11-16z"/>
+        </g>
+        <g>
+          <path d="M70 132s-17-14-17-26a17 17 0 0 1 34 0c0 12-17 26-17 26z" fill="#ff6b57"/>
+          <circle cx="70" cy="106" r="6.5" fill="#fff"/>
+          <path d="M322 92s-15-12-15-23a15 15 0 0 1 30 0c0 11-15 23-15 23z" fill="#2fae8f"/>
+          <circle cx="322" cy="69" r="5.5" fill="#fff"/>
+        </g>
+        <g fill="#20303d">
+          <circle cx="70" cy="68" r="3"/><circle cx="92" cy="68" r="3"/>
+          <path d="M74 80q7 6 14 0" fill="none" stroke="#20303d" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="238" cy="146" r="2.6"/><circle cx="256" cy="146" r="2.6"/>
+          <path d="M241 156q6 5 12 0" fill="none" stroke="#20303d" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
+        <ellipse cx="56" cy="80" rx="7" ry="4.5" fill="#ffb3a6"/><ellipse cx="106" cy="80" rx="7" ry="4.5" fill="#ffb3a6"/>
+      </svg>
+    </div>
+    <h1>测测你适合<br><span class="hl">去哪里玩</span></h1>
+    <p class="lede">出门最难的不是没钱，是「随便」和「都行」。<br>10 道题，替你把地方、路线、预算都定下来。</p>
+    <div class="meta"><span>凭第一感觉</span><span>路线预算写清楚</span><span>结果能复制</span></div>
+    <button class="primary" id="btn-start" type="button">开始测一测</button>
+    <p class="fine">测出来不许反悔，反悔就再测一次。</p>
+  </section>
+
+  <!-- 答题 -->
+  <section class="card hidden" id="screen-quiz" aria-live="polite">
+    <div class="progress-row">
+      <span class="step-label" id="step-label">第 1 / 10 题</span>
+      <button class="back" id="btn-back" type="button">← 上一题</button>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="bar-fill"></i></div>
+    <div id="q-box"></div>
+  </section>
+
+  <!-- 结果 -->
+  <section class="card hidden" id="screen-result" aria-live="polite">
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="result-head">
+      <p class="result-kicker">测 试 结 果</p>
+      <div class="scene" id="result-scene" aria-hidden="true"></div>
+      <h2 class="place" id="result-place"></h2>
+      <p class="slogan" id="result-slogan"></p>
+      <span class="fit" id="result-fit"></span>
+    </div>
+    <p class="desc" id="result-desc"></p>
+    <div class="details" id="result-details"></div>
+    <div class="plan">
+      <h3>就这么玩</h3>
+      <ol id="result-plan"></ol>
+    </div>
+    <div class="tip">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+      <span id="result-tip"></span>
+    </div>
+    <div class="answers" id="result-answers"></div>
+    <p class="runner" id="result-runner"></p>
+    <div class="actions">
+      <button class="primary" id="btn-copy" type="button">复制结果</button>
+      <button class="ghost" id="btn-again" type="button">不服？再测一次</button>
+    </div>
+  </section>
+
+  <footer>答案没有对错，只有合不合适。<br>地方定好了，剩下就是订票出发。</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var ICONS = {
+    crowd:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.5 15.2c2.3.2 3.7 1.7 4.1 4.3"/></svg>',
+    leaf:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 12 4 20 4c0 9-5 15-13 15"/><path d="M5 19c3-6 7-9 11-11"/></svg>',
+    ticket:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>',
+    bowl:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M8 8c0-1.6 1.4-1.8 1.4-3.4M13 8c0-1.6 1.4-1.8 1.4-3.4"/></svg>',
+    flame:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3.5-3.5 5-3.5 9a3.5 3.5 0 0 0 7 0c0-1.4-.7-2.4-1.4-3.4 2 .8 3.4 2.7 3.4 5.4a5.5 5.5 0 0 1-11 0C6.5 8.5 11 6.5 12 3z"/></svg>',
+    soup:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 11h14l-1.6 8.2a2 2 0 0 1-2 1.6H8.6a2 2 0 0 1-2-1.6z"/><path d="M3 11h18M9 7c0-1.4 1.2-1.6 1.2-3M14 7c0-1.4 1.2-1.6 1.2-3"/></svg>',
+    rice:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h16a8 8 0 0 1-16 0z"/><path d="M7 13c-.5-3.4 2-5 5-5s5.5 1.6 5 5"/><path d="M9 21h6"/></svg>',
+    camera:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>',
+    sun:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>',
+    moon:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>',
+    alarm:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.6M5.5 3.5 3 6M18.5 3.5 21 6"/></svg>',
+    star:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+    mountain:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 9.5 7l4 6 2.5-3.5L21 19z"/><circle cx="17.5" cy="5.5" r="1.8"/></svg>',
+    bag:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1.2 12.5H6.7z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>',
+    paw:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="9" r="1.9"/><circle cx="10.2" cy="5.8" r="1.9"/><circle cx="14.8" cy="5.8" r="1.9"/><circle cx="18.6" cy="9.4" r="1.9"/><path d="M12.3 11.5c3 0 5.2 2.4 5.2 4.9 0 1.9-1.5 3.1-3.4 3.1-1.2 0-1.8-.4-3-.4s-1.8.4-3 .4c-1.9 0-3.4-1.2-3.4-3.1 0-2.5 2.3-4.9 5.6-4.9z"/></svg>',
+    plane:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13.5 3 11l1.6-1.8 6 .8L15 4.6a2 2 0 0 1 3 2.4l-4.6 5.2.8 5.4-1.9 1.5-2-4.4-3.4 2.7H5l2.2-2.9z"/></svg>',
+    home:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/></svg>',
+    train:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="3.5" width="13" height="13" rx="3"/><path d="M5.5 11h13M9 20l1.8-3.5M15 20l-1.8-3.5"/><circle cx="9.2" cy="13.8" r=".6" fill="currentColor"/><circle cx="14.8" cy="13.8" r=".6" fill="currentColor"/></svg>',
+    walk:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.6" r="1.9"/><path d="M12.5 8 10 12l2.6 2.6.9 5M10 12l-3 2.2M12.6 14.6 9.4 17l-1 4M12.5 8l3 2 2.6.6M12.5 8l-3.4 1.6L7 12.6"/></svg>',
+    eye:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    heart:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.3 4 9.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6c0 5.7-8 10.9-8 10.9z"/></svg>',
+    calendar:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    wallet:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12v3"/><path d="M4 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="15" r="1.1" fill="currentColor"/></svg>',
+    user:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-3.8 3.6-5.7 7-5.7s6.2 1.9 7 5.7"/></svg>',
+    coffee:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.8 2.8 0 0 1 0 5.6H17M8.5 6.5c0-1.2 1-1.4 1-2.6M12.5 6.5c0-1.2 1-1.4 1-2.6"/></svg>',
+    steps:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c1.8 0 3 2.2 3 5s-1.2 4.6-3 4.6S4 11.6 4 9s1.2-5 3-5zM5.5 16.5c1.6.4 2.4 1.6 2 3-.3 1.2-1.7 1.7-3 1.3-1.2-.4-1.7-1.6-1.3-2.8.4-1.1 1.3-1.8 2.3-1.5zM16.5 8c1.8 0 3 2.2 3 5s-1.2 4.6-3 4.6-3-2-3-4.6 1.2-5 3-5zM15 20.5c1.6.4 2.4 1.6 2 3"/></svg>'
+  };
+
+  var QUESTIONS = [
+    { kicker:"第 一 问 · 气 氛", title:"出门玩，你更喜欢哪种场面？", sub:"想想人最多的地方，你的第一反应。",
+      options:[
+        {icon:"crowd", label:"越热闹越开心", sub:"人多才有出门的感觉", scores:{street:2,zoo:2,chengdu:1,xian:1}},
+        {icon:"leaf", label:"安安静静看风景", sub:"人少一点，心也静一点", scores:{garden:2,hangzhou:2,tongcheng:1,egypt:1}},
+        {icon:"ticket", label:"热闹可以，别排队", sub:"排队超过十分钟就想回家", scores:{street:2,nanjing:1,garden:1}},
+        {icon:"bowl", label:"有吃的就行", sub:"场面不重要，菜单重要", scores:{chengdu:2,xian:2,street:1,tongcheng:1}}
+      ]},
+    { kicker:"第 二 问 · 吃 饭", title:"玩到一半饿了，吃点什么？", sub:"这一问最诚实，装不了。",
+      options:[
+        {icon:"flame", label:"无辣不欢", sub:"辣到冒汗才叫吃好了", scores:{chengdu:3,xian:1}},
+        {icon:"soup", label:"清清淡淡", sub:"吃完还能继续逛的那种", scores:{garden:2,hangzhou:2,xiamen:1}},
+        {icon:"rice", label:"炒菜下饭最实在", sub:"漂亮饭看看就行，炒菜才是正经饭", scores:{tongcheng:2,nanjing:1,street:1}},
+        {icon:"camera", label:"先拍照，再动筷", sub:"好看和好吃，至少占一样", scores:{street:2,xiamen:1,hangzhou:1}}
+      ]},
+    { kicker:"第 三 问 · 作 息", title:"出去玩那天，几点起床？", sub:"说真话，别按理想中的自己答。",
+      options:[
+        {icon:"sun", label:"早起冲，日出不等人", sub:"闹钟定三个，谁赖床谁请客", scores:{egypt:2,huangshan:2,zoo:1}},
+        {icon:"moon", label:"睡到自然醒", sub:"玩是玩，觉也不能亏", scores:{tongcheng:2,chengdu:2,street:1}},
+        {icon:"alarm", label:"不设闹钟，醒了再说", sub:"计划赶不上睡意", scores:{garden:1,hangzhou:1,street:1}},
+        {icon:"star", label:"晚上才真正活过来", sub:"夜市、夜景、夜宵，一样不能少", scores:{street:2,chengdu:1,nanjing:1,xian:1}}
+      ]},
+    { kicker:"第 四 问 · 看 什 么", title:"到了地方，你最想看什么？", sub:"山水、街道、小动物，还是老故事？",
+      options:[
+        {icon:"mountain", label:"看山看水", sub:"站在那儿发会儿呆也很好", scores:{huangshan:3,hangzhou:2,garden:1,egypt:1}},
+        {icon:"bag", label:"逛街买买买", sub:"逛到腿酸，心里满足", scores:{street:3,nanjing:1}},
+        {icon:"paw", label:"看小动物", sub:"熊猫一个背影能看十分钟", scores:{zoo:3,chengdu:1}},
+        {icon:"ticket", label:"老建筑、老故事", sub:"几百上千年的东西，站着看半天", scores:{beijing:2,xian:2,nanjing:2,garden:1}}
+      ]},
+    { kicker:"第 五 问 · 假 期", title:"这次你有几天假？", sub:"实话实说，推荐会按天数来，不让你一天假跑出国。",
+      options:[
+        {icon:"calendar", label:"只有 1 天", sub:"当天去当天回，明天还要上班", scores:{garden:2,street:2,zoo:1,nanjing:1}},
+        {icon:"calendar", label:"2–3 天", sub:"一个周末，或者拼个小长假", scores:{hangzhou:2,tongcheng:2,huangshan:1,nanjing:1}},
+        {icon:"calendar", label:"4–5 天", sub:"能正经跑一趟远的了", scores:{beijing:2,xian:2,chengdu:2,xiamen:2}},
+        {icon:"calendar", label:"一周以上", sub:"年假攒着，就是为了这一趟", scores:{egypt:3,chengdu:1,xiamen:1}}
+      ]},
+    { kicker:"第 六 问 · 路 程", title:"你愿意在路上花多久？", sub:"从苏州出发算，单程。",
+      options:[
+        {icon:"walk", label:"1 小时以内", sub:"太远就不想动了，家门口最好", scores:{garden:2,street:2}},
+        {icon:"train", label:"高铁 3 小时左右", sub:"坐一会儿就到，不累", scores:{zoo:2,nanjing:2,hangzhou:2}},
+        {icon:"train", label:"高铁 6 小时也行", sub:"路上睡一觉，醒了就到", scores:{beijing:2,xian:2,huangshan:1,tongcheng:1,xiamen:1}},
+        {icon:"plane", label:"飞机也行，越远越好", sub:"要去就去没去过的地方", scores:{egypt:3,chengdu:2,xiamen:2}}
+      ]},
+    { kicker:"第 七 问 · 预 算", title:"这一趟，你打算花多少钱？", sub:"一个人算，含车票住宿吃饭。",
+      options:[
+        {icon:"wallet", label:"200 元以内", sub:"花小钱，办大事", scores:{street:2,garden:2,tongcheng:1}},
+        {icon:"wallet", label:"500 元左右", sub:"吃好玩好，不铺张", scores:{zoo:2,nanjing:2,hangzhou:1,tongcheng:1}},
+        {icon:"wallet", label:"1000–2000 元", sub:"住得舒服点，玩得尽兴点", scores:{huangshan:2,hangzhou:1,beijing:1,xian:1}},
+        {icon:"wallet", label:"5000 元以上", sub:"攒了这么久，玩得开心最重要", scores:{egypt:3,chengdu:1,xiamen:1,beijing:1}}
+      ]},
+    { kicker:"第 八 问 · 跟 谁 去", title:"这一趟，跟谁一起去？", sub:"跟谁去，玩法完全不一样。",
+      options:[
+        {icon:"user", label:"一个人", sub:"清净自在，想走就走", scores:{garden:2,huangshan:1,egypt:1,xian:1}},
+        {icon:"crowd", label:"喊上朋友", sub:"人多热闹，吃饭能多点几个菜", scores:{street:2,chengdu:2,zoo:1,xiamen:1}},
+        {icon:"home", label:"带爸妈一起", sub:"他们开心，比什么都强", scores:{tongcheng:3,hangzhou:1,garden:1}},
+        {icon:"heart", label:"两个人慢慢逛", sub:"不赶时间，边走边聊", scores:{hangzhou:2,xiamen:2,street:1,garden:1}}
+      ]},
+    { kicker:"第 九 问 · 体 力", title:"你的体力是哪一档？", sub:"别逞强，腿会记账的。",
+      options:[
+        {icon:"steps", label:"两万步没问题", sub:"走一天，晚上还能逛夜市", scores:{huangshan:3,zoo:2,beijing:1}},
+        {icon:"walk", label:"走走停停", sub:"逛一会儿，坐一会儿", scores:{garden:2,street:1,hangzhou:1,nanjing:1}},
+        {icon:"coffee", label:"最好坐着玩", sub:"喝茶、吃饭、看风景，不费腿", scores:{chengdu:2,tongcheng:1,street:1}},
+        {icon:"mountain", label:"爬山都行", sub:"越往上走，风景越好", scores:{huangshan:2,egypt:1,xian:1}}
+      ]},
+    { kicker:"第 十 问 · 留 念", title:"玩完回来，手机里最多的是？", sub:"最后一问，答完就出结果。",
+      options:[
+        {icon:"mountain", label:"风景照", sub:"人可以不入镜，景必须留住", scores:{egypt:2,huangshan:2,hangzhou:1,xiamen:1}},
+        {icon:"heart", label:"合照一张接一张", sub:"拍不好就再拍一张", scores:{street:1,zoo:1,hangzhou:1,xiamen:1}},
+        {icon:"bowl", label:"吃的照片", sub:"这顿好吃，下次还来", scores:{chengdu:2,xian:2,street:1}},
+        {icon:"eye", label:"什么都没拍", sub:"眼睛看过了，就够了", scores:{tongcheng:2,garden:1}}
+      ]}
+  ];
+
+  var SCENES = {
+    garden:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#e0f4ee"/><circle cx="272" cy="46" r="20" fill="#ffb340"/><path d="M40 170V78q0-40 42-40t42 40v92h-26V84q0-20-16-20t-16 20v86z" fill="#ffffff" stroke="#b9d8cb" stroke-width="3"/><path d="M150 170c10-34 44-34 58-58 8-14 26-18 40-10" fill="none" stroke="#2fae8f" stroke-width="7" stroke-linecap="round"/><path d="M196 170v-44M196 140c-16 2-26-8-28-24 16-2 26 8 28 24zM196 132c14 4 26-4 30-18-15-4-27 3-30 18z" fill="#7fcdb4" stroke="#2fae8f" stroke-width="3" stroke-linejoin="round"/><path d="M128 170h182" stroke="#9fd4c0" stroke-width="6" stroke-linecap="round"/><path d="M238 156q10-8 20 0M266 164q10-8 20 0" fill="none" stroke="#2b7fb8" stroke-width="3.4" stroke-linecap="round"/></svg>',
+    zoo:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#e3f2fb"/><circle cx="52" cy="44" r="19" fill="#ffb340"/><ellipse cx="165" cy="158" rx="130" ry="14" fill="#bfe0c9"/><circle cx="128" cy="66" r="17" fill="#20303d"/><circle cx="202" cy="66" r="17" fill="#20303d"/><circle cx="165" cy="96" r="52" fill="#ffffff" stroke="#d7e6ef" stroke-width="3"/><ellipse cx="144" cy="92" rx="13" ry="16" fill="#20303d" transform="rotate(-18 144 92)"/><ellipse cx="186" cy="92" rx="13" ry="16" fill="#20303d" transform="rotate(18 186 92)"/><circle cx="146" cy="90" r="4" fill="#fff"/><circle cx="184" cy="90" r="4" fill="#fff"/><ellipse cx="165" cy="112" rx="8" ry="6" fill="#20303d"/><path d="M154 128q11 8 22 0" fill="none" stroke="#20303d" stroke-width="3.4" stroke-linecap="round"/><path d="M262 158v-52M262 122c-16 2-26-8-28-24 16-2 26 8 28 24zM262 114c14 4 26-4 30-18-15-4-27 3-30 18z" fill="#7fcdb4" stroke="#2fae8f" stroke-width="3" stroke-linejoin="round"/></svg>',
+    tongcheng:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#fff1d6"/><circle cx="278" cy="44" r="20" fill="#ffb340"/><ellipse cx="165" cy="160" rx="135" ry="13" fill="#f3d9a4"/><path d="M96 158V96l69-44 69 44v62z" fill="#ffffff" stroke="#ecd3a0" stroke-width="3" stroke-linejoin="round"/><path d="M82 100 165 46l83 54-12 12-71-45-71 45z" fill="#ff6b57"/><rect x="146" y="116" width="38" height="42" rx="5" fill="#b06a3b"/><circle cx="176" cy="138" r="3.4" fill="#ffd9a0"/><rect x="108" y="108" width="24" height="24" rx="4" fill="#bfe3f5"/><rect x="198" y="108" width="24" height="24" rx="4" fill="#bfe3f5"/><path d="M52 158v-40M52 132c-13 1-21-7-22-19 13-1 21 7 22 19zM52 126c11 3 21-3 24-14-12-3-22 2-24 14z" fill="#7fcdb4" stroke="#2fae8f" stroke-width="3" stroke-linejoin="round"/></svg>',
+    egypt:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#ffe9d2"/><circle cx="262" cy="48" r="24" fill="#ff9a3c"/><path d="M36 158 118 52l82 106z" fill="#f2c078"/><path d="M118 52l82 106h-82z" fill="#e0a556"/><path d="M176 158l52-66 52 66z" fill="#f6cd8d"/><path d="M228 92l52 66h-52z" fill="#e8b26a"/><path d="M14 158q52-16 104 0t104 0 94 0v12H14z" fill="#f9dcab"/><path d="M66 146q4-22-8-34M58 112c-12-8-24-6-32 2 10 6 22 6 32-2zM58 112c2-14 12-22 24-22-2 12-12 20-24 22z" fill="#7fcdb4" stroke="#2fae8f" stroke-width="3" stroke-linejoin="round"/></svg>',
+    street:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#ffe9e4"/><path d="M30 34q135 34 270 0" fill="none" stroke="#c98a7a" stroke-width="3"/><g><path d="M78 46v10" stroke="#c98a7a" stroke-width="3"/><ellipse cx="78" cy="72" rx="17" ry="21" fill="#ff6b57"/><path d="M165 54v10" stroke="#c98a7a" stroke-width="3"/><ellipse cx="165" cy="80" rx="17" ry="21" fill="#ffb340"/><path d="M252 46v10" stroke="#c98a7a" stroke-width="3"/><ellipse cx="252" cy="72" rx="17" ry="21" fill="#ff6b57"/></g><path d="M46 170V118h64v52M220 170v-52h64v52" fill="#ffffff" stroke="#f0c9bd" stroke-width="3"/><path d="M38 118l40-22 40 22M212 118l40-22 40 22" fill="none" stroke="#8a5a44" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 170c14-20 36-20 55-8 19-12 41-12 55 8" fill="none" stroke="#2b7fb8" stroke-width="5" stroke-linecap="round"/><path d="M128 146q9-7 18 0M186 146q9-7 18 0" fill="none" stroke="#2b7fb8" stroke-width="3.2" stroke-linecap="round"/></svg>',
+    chengdu:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#ffe4dc"/><ellipse cx="165" cy="158" rx="120" ry="12" fill="#f6c6b8"/><path d="M78 92h174a87 62 0 0 1-174 0z" fill="#ffffff" stroke="#f0c9bd" stroke-width="3"/><path d="M78 92h174a87 30 0 0 1-174 0z" fill="#e8452c"/><path d="M165 62v60" stroke="#ffffff" stroke-width="7"/><circle cx="122" cy="84" r="9" fill="#ffb340"/><circle cx="208" cy="84" r="9" fill="#7fcdb4"/><circle cx="145" cy="96" r="7" fill="#ff8a76"/><circle cx="190" cy="98" r="7" fill="#ffd9a0"/><path d="M120 58c0-12 10-13 10-25M165 54c0-12 10-13 10-25M210 58c0-12 10-13 10-25" fill="none" stroke="#e8a08c" stroke-width="5" stroke-linecap="round"/><path d="M232 34l34 34M250 26l28 36" stroke="#b06a3b" stroke-width="6" stroke-linecap="round"/></svg>',
+    nanjing:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#e6edf7"/><circle cx="56" cy="44" r="18" fill="#ffb340"/><path d="M30 158v-52h270v52z" fill="#9db3c8"/><path d="M30 106h270M52 106v-12h26v12M110 106v-12h26v12M194 106v-12h26v12M252 106v-12h26v12" fill="#8299b0"/><path d="M140 158v-34a25 22 0 0 1 50 0v34z" fill="#5d748c"/><path d="M128 96l37-30 37 30-10 8-27-21-27 21z" fill="#8a5a44"/><ellipse cx="84" cy="136" rx="11" ry="14" fill="#ff6b57"/><ellipse cx="246" cy="136" rx="11" ry="14" fill="#ff6b57"/><path d="M14 164q40-10 80 0t80 0 80 0 62 0" fill="none" stroke="#2b7fb8" stroke-width="4" stroke-linecap="round"/></svg>',
+    hangzhou:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#e0f2f1"/><circle cx="274" cy="42" r="19" fill="#ffb340"/><path d="M52 158l14-84h28l14 84z" fill="#7a9e8f"/><path d="M44 92h72M50 66h60M58 42h44" stroke="#5d8272" stroke-width="8" stroke-linecap="round"/><path d="M80 24v14" stroke="#5d8272" stroke-width="5" stroke-linecap="round"/><path d="M14 158q50-14 100 0t100 0 102 0v12H14z" fill="#a8d8d0"/><path d="M150 146q26-16 52 0M226 154q22-12 44 0" fill="none" stroke="#2b7fb8" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="196" cy="128" rx="20" ry="8" fill="#7fcdb4"/><circle cx="196" cy="118" r="7" fill="#ff8fab"/></svg>',
+    huangshan:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#e8f0e9"/><circle cx="268" cy="42" r="18" fill="#ffb340"/><path d="M20 170 84 66l40 60 34-84 44 74 30-40 78 94z" fill="#8fb5a3"/><path d="M158 42l44 74-30 6-26-44zM84 66l40 60-26 4-24-40z" fill="#749e8a"/><path d="M118 120v-30M118 102c-14 2-24-6-26-20 14-2 24 6 26 20zM118 96c12 4 24-2 28-16-13-4-25 2-28 16z" fill="#4e7d68"/><path d="M36 140q30-14 60 0M216 146q34-14 68 0" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity=".85"/></svg>',
+    beijing:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#fdeeda"/><circle cx="52" cy="42" r="18" fill="#ffb340"/><path d="M40 170v-58h250v58z" fill="#c94f42"/><path d="M28 116 165 66l137 50-14 12-123-44-123 44z" fill="#e8a33d"/><path d="M96 88l69-34 69 34-12 10-57-27-57 27z" fill="#d98f2b"/><rect x="146" y="128" width="38" height="42" rx="4" fill="#8a3a30"/><rect x="66" y="126" width="30" height="26" rx="3" fill="#f6d9a8"/><rect x="234" y="126" width="30" height="26" rx="3" fill="#f6d9a8"/><path d="M14 170h302" stroke="#e5c9a0" stroke-width="6" stroke-linecap="round"/></svg>',
+    xian:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#f3e6d8"/><circle cx="272" cy="42" r="18" fill="#ffb340"/><ellipse cx="165" cy="162" rx="130" ry="11" fill="#e3cdb2"/><g fill="#b0764f"><circle cx="118" cy="62" r="16"/><path d="M96 162v-52a22 20 0 0 1 44 0v52z"/><circle cx="206" cy="62" r="16"/><path d="M184 162v-52a22 20 0 0 1 44 0v52z"/></g><g fill="#8a5a3a"><circle cx="112" cy="60" r="2.6"/><circle cx="124" cy="60" r="2.6"/><circle cx="200" cy="60" r="2.6"/><circle cx="212" cy="60" r="2.6"/></g><path d="M104 96h28M192 96h28" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M52 162v-36M52 138c-12 1-20-6-21-17 12-1 20 6 21 17zM52 132c10 3 19-2 22-12-11-3-20 1-22 12z" fill="#7fcdb4" stroke="#2fae8f" stroke-width="3" stroke-linejoin="round"/></svg>',
+    xiamen:'<svg viewBox="0 0 330 180"><rect x="10" y="10" width="310" height="160" rx="24" fill="#dff2fb"/><circle cx="262" cy="44" r="21" fill="#ffb340"/><path d="M120 118q45-34 90 0z" fill="#7fcdb4"/><path d="M150 100v-26h8v26M176 96v-18h7v18" fill="#ffffff" stroke="#b9d8cb" stroke-width="2.4"/><path d="M14 132q38-14 76 0t76 0 76 0 74 0v38H14z" fill="#7cc3e8"/><path d="M40 148q22-10 44 0M140 156q22-10 44 0M238 146q22-10 44 0" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><path d="M64 124l10-26 10 26z" fill="#ffffff"/><path d="M52 128h44l-7 10H59z" fill="#ff6b57"/></svg>'
+  };
+
+  /* needDays: 至少需要的假期天数; trainH: 从苏州出发单程高铁/陆路约几小时(99=只能飞) */
+  var RESULTS = {
+    garden:{ name:"苏州园林", slogan:"慢慢走，话不用多", needDays:1, trainH:0.5,
+      desc:"你适合那种不用赶时间的玩法：一扇月洞门、一池水、一条回廊，走到哪算哪。热闹的地方去过也就忘了，园林这种地方，慢慢走着走着，心就静下来了。",
+      when:"1 天就够。春秋两季（3–5月、9–11月）最好，工作日去人少一半。",
+      go:"就在苏州市内，地铁 4 号线北寺塔站下车走 10 分钟到拙政园；或 1 号线相门站去耦园。",
+      eat:"园子附近吃碗苏式汤面（人均 25–40 元），再来份生煎或海棠糕垫垫。",
+      cost:"门票拙政园 70 元、留园 55 元、网师园 40 元。一天下来约 150–250 元/人。",
+      plan:["睡到自然醒，10 点左右进园，避开旅行团的高峰","只逛一个园子，拙政园看水、留园看石、网师园小而精","逛累了去平江路找个茶馆坐下，看水发呆到傍晚"],
+      tip:"园林最怕赶场。一天只逛一个，剩下的时间留给吃饭和瞎逛，这才是正经事。" },
+    street:{ name:"平江路 + 山塘街", slogan:"边走边吃，快乐翻倍", needDays:1, trainH:0.5,
+      desc:"你适合热闹但不费劲的玩法：一条老街，从头吃到尾。看看小店，买点没用的小东西，累了就坐下喝杯东西。这种日子不用提前计划，临时起意就能出发。",
+      when:"半天到 1 天。下午 4 点后去最舒服，逛到天黑正好去山塘街看夜景。",
+      go:"苏州市内，地铁 1 号线相门站下车就是平江路南端；晚上打车 15 分钟到山塘街。",
+      eat:"梅花糕、海棠糕、鸡脚旮旯的卤鸡脚、哑巴生煎，再来杯绿豆汤，小吃人均 60–100 元吃到撑。",
+      cost:"逛街免费，全靠吃。一天约 100–200 元/人，买纪念品另算。",
+      plan:["下午 4 点从平江路南端往北慢慢逛，好吃的都尝一口","在河边找家小店坐下，听听评弹或者就看船来船往","天黑后转去山塘街，灯一亮，拍两张夜景再回家"],
+      tip:"逛吃的核心是少量多次。每样都买一份分着吃，能多尝好几家，还不浪费。" },
+    zoo:{ name:"上海野生动物园", slogan:"看熊猫，顺便看人", needDays:1, trainH:1.5,
+      desc:"你是一出门就容易开心的人：动物越萌，笑点越低。野生动物园不用动脑子，跟着人群走，看见什么惊呼什么，快乐来得很直接。去过一次的地方，再去一次也完全没问题，上次没看够的这次补上。",
+      when:"1 天当天来回。春秋晴天最好，避开节假日和周末高峰，动物上午比较精神。",
+      go:"苏州站坐高铁到上海虹桥约 25 分钟（约 40 元），换地铁 16 号线到野生动物园站约 1 小时，全程约 1.5 小时。",
+      eat:"园内餐厅人均 50–70 元，或者自带三明治和水；出来去南汇吃顿炒菜犒劳自己。",
+      cost:"门票成人约 165 元，来回车票约 100 元。一天约 300–400 元/人。",
+      plan:["早上 8 点左右出发，10 点前入园，先冲熊猫馆和长颈鹿","中午看一场海狮表演，顺便坐下歇脚吃饭","下午逛猛兽区和火烈鸟，4 点多往回走，避开晚高峰"],
+      tip:"穿舒服的鞋，园区大得像走不完。一天两万步打底，回家记得泡个脚。" },
+    nanjing:{ name:"南京一日游", slogan:"一小时到，玩一整天", needDays:1, trainH:1.2,
+      desc:"你适合说走就走的短途：高铁一小时，换个城市吃吃逛逛，晚上还能回家睡觉。南京有历史、有小吃、有梧桐大道，一天刚好逛个精华，不累也不无聊。",
+      when:"1 天当天来回，住一晚更从容。春秋最好，南京博物院周一闭馆，别跑空。",
+      go:"苏州站高铁到南京南约 1 小时，二等座约 100 元；市内地铁基本能到所有景点。",
+      eat:"鸭血粉丝汤、盐水鸭、牛肉锅贴、皮肚面，老门东和科巷小吃人均 50–80 元。",
+      cost:"来回高铁约 200 元，博物院免费（提前预约），夫子庙逛吃。一天约 300–450 元/人。",
+      plan:["上午南京博物院，民国馆和历史馆各逛一小时","中午去科巷吃鸭血粉丝和锅贴","下午老门东慢慢逛，傍晚夫子庙看秦淮河夜景，坐晚班高铁回苏州"],
+      tip:"博物院免费但要提前在公众号预约，节假日至少提前 3 天，不然只能在门口拍照。" },
+    hangzhou:{ name:"杭州西湖", slogan:"湖边走走，烦恼减半", needDays:2, trainH:1.8,
+      desc:"你适合有水有山、节奏慢的地方。西湖边走一圈，灵隐寺烧炷香，再吃顿杭帮菜，两天下来整个人都松弛了。不用赶景点，湖边发呆就是正经事。",
+      when:"2 天 1 晚最舒服。3–4 月桃花开、秋天桂花香，避开节假日的人潮。",
+      go:"苏州站高铁到杭州东约 1.5 小时，二等座约 110 元；杭州东地铁 1 号线直达西湖边。",
+      eat:"西湖醋鱼（尝个鲜）、东坡肉、龙井虾仁、片儿川，人均 80–120 元；知味观的条头糕带两盒回来。",
+      cost:"来回高铁约 220 元，住宿连锁酒店 250–350 元/晚，灵隐飞来峰 45 元。2 天约 600–900 元/人。",
+      plan:["第一天到杭州先逛西湖，断桥、白堤、苏堤慢慢走，傍晚看雷峰夕照","晚上去河坊街吃小吃，定胜糕、葱包桧都尝尝","第二天上午灵隐寺，下午龙井村喝杯茶，坐傍晚高铁回苏州"],
+      tip:"西湖边骑共享单车最舒服，但苏堤白堤不能骑车，推着走也别有一番滋味。" },
+    tongcheng:{ name:"桐城老家", slogan:"回家吃饭，比旅游强", needDays:2, trainH:3.5,
+      desc:"测来测去，你最适合的居然是回家。不用做攻略，不用订酒店，睡到自然醒，吃口家里做的饭，在小城里慢慢溜达。外面的风景再好，也比不上有人给你留饭的那种踏实。",
+      when:"2–3 天，普通周末就能走。避开春运和长假首尾，票好买、人不挤。",
+      go:"苏州北站高铁到合肥南约 2 小时（约 180 元），换乘到桐城东约 40 分钟（约 50 元），含换乘全程约 3.5 小时。",
+      eat:"家里的饭最香，外面再补一顿桐城水碗、蒿子粑粑、山粉圆子，都是在苏州吃不到的味道。",
+      cost:"来回车票约 460 元，住家里省酒店。2–3 天约 500–800 元/人，多半花在给家里买东西上。",
+      plan:["周五晚上或周六早上出发，中午到家赶上吃饭","睡个懒觉，在老街上慢慢走，看看小时候的地方","走之前去菜市场买点家乡味带回苏州，冰箱塞满，心里也满"],
+      tip:"回老家唯一的任务就是别带工作回去。手机放一边，陪家里人说说话，比去哪玩都强。" },
+    huangshan:{ name:"黄山", slogan:"爬上去，云海等你", needDays:2, trainH:4,
+      desc:"你适合往高处走。黄山的松、石、云海，爬的时候骂骂咧咧，站上光明顶的那一刻全值了。这种地方去一次，能记一辈子，照片都不用修。",
+      when:"2–3 天。4–5 月和 9–11 月最好，雨后初晴最容易看到云海，避开节假日。",
+      go:"苏州站高铁到黄山北约 3.5–4 小时，二等座约 250 元；黄山北站大巴 50 分钟到汤口镇景区门口。",
+      eat:"山下汤口镇吃臭鳜鱼、毛豆腐、笋干烧肉，人均 70–100 元；山上吃贵，自带面包和水。",
+      cost:"门票 190 元，索道单程 80–90 元，山下住宿 200–300 元/晚。2–3 天约 1200–1800 元/人。",
+      plan:["第一天到汤口镇住下，早点睡，养精蓄锐","第二天一早索道上山，迎客松、光明顶、飞来石一路走，体力好就住山上看日落","第三天看完日出下山，宏村逛半天，傍晚高铁回苏州"],
+      tip:"山上住宿贵但日出日落值回票价。提前订，带件厚外套，山顶比山下冷 10 度。" },
+    beijing:{ name:"北京", slogan:"总要去看一次故宫", needDays:3, trainH:5,
+      desc:"你心里装着一个大地方。故宫的红墙、天安门的清晨、胡同里的豆汁儿——北京这种城市，一辈子总要去一次，去了才知道课本里写的都是真的。",
+      when:"3–4 天。9–10 月秋高气爽最好，避开暑假和长假，故宫门票提前 7 天抢。",
+      go:"苏州北站高铁到北京南约 4.5–5 小时，二等座约 550 元；市内地铁四通八达。",
+      eat:"烤鸭（四季民福排队久，全聚德也行）、卤煮、炸酱面、铜锅涮肉，人均 80–150 元；豆汁儿慎点。",
+      cost:"来回高铁约 1100 元，住二环外连锁 300 元/晚，故宫 60 元。3–4 天约 2500–3500 元/人。",
+      plan:["第一天到北京，晚上去前门大街逛吃，早点休息","第二天故宫一整天，神武门出来上景山看全景，傍晚什刹海看日落","第三天颐和园或长城选一个，晚上吃顿铜锅涮肉","第四天睡到自然醒，买点稻香村，坐高铁回苏州"],
+      tip:"故宫和国博都要提前预约，定好闹钟抢票。长城选慕田峪，人比八达岭少一半。" },
+    xian:{ name:"西安", slogan:"千年古都，碳水天堂", needDays:3, trainH:5.5,
+      desc:"你适合有故事又有好吃的的地方。兵马俑站了两千多年，城墙上骑一圈，晚上去洒金桥从头吃到尾。西安的快乐很实在：一半是历史，一半是面食。",
+      when:"3 天左右。春秋最好，避开暑假，兵马俑夏天人挤人还热。",
+      go:"苏州站高铁到西安北约 5.5–6 小时，二等座约 500 元；去兵马俑坐地铁 9 号线转公交约 1.5 小时。",
+      eat:"羊肉泡馍、肉夹馍、凉皮、biangbiang 面、甑糕，洒金桥小吃人均 50 元吃到扶墙。",
+      cost:"来回高铁约 1000 元，兵马俑 120 元，城墙 54 元，住钟楼附近 250 元/晚。3 天约 2000–2800 元/人。",
+      plan:["第一天到西安，下午上城墙骑自行车，晚上回民街逛吃","第二天一早去兵马俑，下午华清宫，晚上大唐不夜城看夜景","第三天陕西历史博物馆（提前预约），吃碗泡馍再返程"],
+      tip:"陕历博免费但票难抢，提前 3 天在公众号蹲。兵马俑请个讲解，不然就是看泥人。" },
+    chengdu:{ name:"成都吃火锅", slogan:"辣到冒汗，感情升温", needDays:3, trainH:11,
+      desc:"你的快乐开关在胃上。成都这种地方，睡到中午没人催，火锅从中午吃到晚上，茶馆里一坐一下午。生活就该这样：不赶、不卷、好吃。",
+      when:"3–4 天。春秋最舒服，夏天闷热但火锅照样排队，全年都能去。",
+      go:"苏州没机场，去上海虹桥或浦东飞成都约 2.5–3 小时，淡季机票 600–1000 元；高铁要 10 小时以上，不推荐。",
+      eat:"火锅（毛肚、鸭肠、黄喉）、串串香、担担面、甜水面、兔头，火锅人均 100–150 元。",
+      cost:"来回机票约 1200–2000 元，住春熙路附近 250–350 元/晚，熊猫基地 55 元。3–4 天约 2500–4000 元/人。",
+      plan:["第一天到成都先吃顿火锅，晚上去九眼桥看夜景","第二天一早熊猫基地看花花，下午人民公园喝茶掏耳朵","第三天宽窄巷子、锦里慢慢逛，晚上串串香收尾","第四天睡到自然醒，吃碗担担面再飞回上海"],
+      tip:"点鸳鸯锅不丢人。熊猫上午活跃，9 点前到基地，不然只能看熊猫屁股。" },
+    xiamen:{ name:"厦门鼓浪屿", slogan:"海边慢慢走，日子慢慢过", needDays:3, trainH:6.5,
+      desc:"你适合海边那种慢日子：环岛路骑骑车，鼓浪屿的小巷里迷路，沙茶面吃一碗再打包一碗。不用赶景点，海风一吹，什么烦恼都小了。",
+      when:"3 天左右。10 月到次年 4 月最舒服，避开台风季和暑假的暴晒。",
+      go:"上海飞厦门约 1.5–2 小时，机票淡季 500–900 元；高铁苏州到厦门北约 6.5–7 小时，二等座约 450 元。",
+      eat:"沙茶面、海蛎煎、土笋冻、花生汤、姜母鸭，八市海鲜加工人均 100 元左右。",
+      cost:"来回交通约 900–1600 元，住中山路附近 300 元/晚，鼓浪屿船票往返 35 元。3 天约 2000–3000 元/人。",
+      plan:["第一天到厦门，下午环岛路骑行，傍晚黄厝海滩看日落","第二天鼓浪屿一整天，小巷子里慢慢逛，日光岩看全景","第三天南普陀寺和厦大门口打卡，八市吃顿海鲜再返程"],
+      tip:"鼓浪屿船票提前在公众号买，选厦鼓码头出发。岛上全靠走，穿舒服的鞋。" },
+    egypt:{ name:"埃及", slogan:"要去，就去远一点的", needDays:7, trainH:99,
+      desc:"你心里装着一个远方。金字塔、尼罗河、沙漠里的日落——这种地方一辈子总要去一次。平时省吃俭用攒下的假和钱，不就是为了有天能说走就走吗？现在去不了没关系，先把梦想摆在桌面上。",
+      when:"7–9 天。10 月到次年 4 月最舒服，夏天 40 多度，神仙也扛不住。",
+      go:"上海飞开罗大多要转机，全程 12–16 小时，往返机票 4000–7000 元；第一次去建议跟团，省心。",
+      eat:"烤鸽子、库莎丽（米饭面条豆子拌一起）、埃及大饼蘸鹰嘴豆泥，酒店自助最稳妥。",
+      cost:"跟团 7–9 天约 1.2–1.8 万元/人，含机票住宿；自由行也差不多这个数，签证落地签约 25 美元。",
+      plan:["开罗看金字塔和狮身人面像，埃及博物馆看图坦卡蒙的黄金面具","飞去卢克索看卡纳克神庙，坐尼罗河游轮慢慢往南走","最后去红海边躺两天，浮潜看珊瑚，再飞回上海"],
+      tip:"远方不用急着兑现。先把护照办好、假期攒够，聊着聊着，它就从梦想变成了计划。" }
+  };
+
+  var ORDER = ["garden","street","zoo","nanjing","hangzhou","tongcheng","huangshan","beijing","xian","chengdu","xiamen","egypt"];
+  var answers = [];   // option index per question
+  var current = 0;
+  var lastResult = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var screens = { start:$("screen-start"), quiz:$("screen-quiz"), result:$("screen-result") };
+
+  function show(name){
+    Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("hidden", k !== name); });
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function renderQuestion(){
+    var q = QUESTIONS[current];
+    $("step-label").textContent = "第 " + (current+1) + " / " + QUESTIONS.length + " 题";
+    $("bar-fill").style.width = ((current) / QUESTIONS.length * 100) + "%";
+    $("btn-back").disabled = current === 0;
+
+    var html = '<div class="fade"><p class="q-kicker">' + q.kicker + '</p>' +
+      '<h2 class="q-title">' + q.title + '</h2>' +
+      '<p class="q-sub">' + q.sub + '</p><div class="options">';
+    q.options.forEach(function(opt, i){
+      html += '<button type="button" class="option" data-i="' + i + '">' +
+        '<span class="face" aria-hidden="true">' + ICONS[opt.icon] + '</span>' +
+        '<span><b>' + opt.label + '</b><small>' + opt.sub + '</small></span></button>';
+    });
+    html += "</div></div>";
+    $("q-box").innerHTML = html;
+
+    var btns = $("q-box").querySelectorAll(".option");
+    btns.forEach(function(btn){
+      btn.addEventListener("click", function(){
+        btns.forEach(function(b){ b.disabled = true; });
+        btn.classList.add("picked");
+        answers[current] = parseInt(btn.getAttribute("data-i"), 10);
+        $("bar-fill").style.width = ((current+1) / QUESTIONS.length * 100) + "%";
+        setTimeout(function(){
+          if (current < QUESTIONS.length - 1){ current++; renderQuestion(); }
+          else { finish(); }
+        }, 320);
+      });
+    });
+  }
+
+  function finish(){
+    var scores = {};
+    ORDER.forEach(function(k){ scores[k] = 0; });
+    answers.forEach(function(optIdx, qi){
+      var s = QUESTIONS[qi].options[optIdx].scores;
+      Object.keys(s).forEach(function(k){ scores[k] += s[k]; });
+    });
+
+    /* 按假期天数(第5题)和愿意坐多久车(第6题)筛掉去不了的地方 */
+    var days = [1, 3, 5, 9][answers[4]];
+    var maxH = [1, 3, 6, 99][answers[5]];
+    var flyOk = answers[5] === 3;
+    var limitH = maxH === 1 ? 1.1 : maxH + 0.75;
+    var eligible = ORDER.filter(function(k){
+      var r = RESULTS[k];
+      return r.needDays <= days && (flyOk || r.trainH <= limitH);
+    });
+    if (!eligible.length) eligible = ["garden", "street"];
+
+    var max = Math.max.apply(null, eligible.map(function(k){ return scores[k]; }));
+    var tied = eligible.filter(function(k){ return scores[k] === max; });
+    // 平局时用答题组合做个稳定的小裁决，每次同样的答案结果一致
+    var seed = answers.reduce(function(a, v, i){ return a + (v+1) * (i+3); }, 0);
+    var winner = tied[seed % tied.length];
+    var rest = eligible.filter(function(k){ return k !== winner; })
+      .sort(function(a,b){ return scores[b] - scores[a]; });
+    var runner = rest[0];
+    var fit = Math.min(97, Math.round(70 + max * 1.1 + (tied.length === 1 ? 3 : 0)));
+
+    var r = RESULTS[winner];
+    lastResult = { key:winner, fit:fit, runner:runner };
+
+    $("result-scene").innerHTML = SCENES[winner];
+    $("result-place").textContent = r.name;
+    $("result-slogan").textContent = "「" + r.slogan + "」";
+    $("result-fit").textContent = "你和这里的契合度 " + fit + "%";
+    $("result-desc").textContent = r.desc;
+    var details = [
+      ["适合时间", r.when],
+      ["怎么去", r.go],
+      ["吃什么", r.eat],
+      ["大概花多少", r.cost]
+    ];
+    $("result-details").innerHTML = details.map(function(d){
+      return '<div class="detail"><span>' + d[0] + '</span><p>' + d[1] + '</p></div>';
+    }).join("");
+    $("result-plan").innerHTML = r.plan.map(function(p){ return "<li>" + p + "</li>"; }).join("");
+    $("result-tip").textContent = r.tip;
+    $("result-answers").innerHTML = answers.map(function(optIdx, qi){
+      return "<span>" + QUESTIONS[qi].options[optIdx].label + "</span>";
+    }).join("");
+    $("result-runner").innerHTML = runner
+      ? "第二选择是 <b>" + RESULTS[runner].name + "</b>，下次就去那儿，省得再纠结。"
+      : "";
+
+    show("result");
+    confetti();
+  }
+
+  function confetti(){
+    var box = $("confetti");
+    box.innerHTML = "";
+    var colors = ["#ff6b57","#ffb340","#2fae8f","#2b7fb8","#ff8fab"];
+    for (var i = 0; i < 42; i++){
+      var p = document.createElement("i");
+      p.style.left = (Math.random() * 100) + "%";
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = (Math.random() * 0.7) + "s";
+      p.style.transform = "rotate(" + (Math.random() * 180) + "deg)";
+      box.appendChild(p);
+    }
+    setTimeout(function(){ box.innerHTML = ""; }, 3600);
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+  }
+
+  function copyText(text){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? "复制好了" : "复制没成功，长按结果截图也行");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        toast("复制好了");
+      }, fallback);
+    } else { fallback(); }
+  }
+
+  $("btn-start").addEventListener("click", function(){
+    answers = []; current = 0;
+    show("quiz"); renderQuestion();
+  });
+  $("btn-back").addEventListener("click", function(){
+    if (current > 0){ current--; renderQuestion(); }
+  });
+  $("btn-again").addEventListener("click", function(){
+    answers = []; current = 0;
+    show("quiz"); renderQuestion();
+  });
+  $("btn-copy").addEventListener("click", function(){
+    if (!lastResult) return;
+    var r = RESULTS[lastResult.key];
+    var picks = answers.map(function(optIdx, qi){
+      return QUESTIONS[qi].options[optIdx].label;
+    }).join("、");
+    var text = "我测了「测测你适合去哪里玩」\n" +
+      "结果是：" + r.name + "（契合度 " + lastResult.fit + "%）\n" +
+      "「" + r.slogan + "」\n" +
+      "适合时间：" + r.when + "\n" +
+      "怎么去：" + r.go + "\n" +
+      "吃什么：" + r.eat + "\n" +
+      "大概花多少：" + r.cost + "\n" +
+      "我的选择：" + picks + "\n" +
+      (lastResult.runner ? "第二选择：" + RESULTS[lastResult.runner].name + "\n" : "") +
+      "你也测测，看测出来是不是同一个地方。";
+    copyText(text);
+  });
+})();
+</script>
+</body>
+</html>
